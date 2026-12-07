@@ -1,48 +1,41 @@
-# REST API
+# API của ứng dụng
 
-Prefix /api/v1. JSON, tiền là chuỗi số nguyên VND, timestamp ISO 8601. OpenAPI trong backend là contract chính, được triển khai cùng các module.
+Tất cả đường dẫn bên dưới dùng tiền tố `/api/v1`. API trao đổi dữ liệu JSON, trả số tiền dưới dạng chuỗi số nguyên VND như `"25000"` và trả thời điểm theo ISO 8601.
 
-| Nhóm     | Paths                                                                                 |
-| -------- | ------------------------------------------------------------------------------------- |
-| Auth     | /auth/login, /auth/logout, /auth/me, /auth/csrf, /auth/profile, /auth/change-password |
-| Dữ liệu  | /employees, /categories, /products, /customers, /promotions                           |
-| Kho      | /inventory, /inventory/movements, /inventory/adjustments                              |
-| Bán hàng | /sales/quote, /invoices, /invoices/:id, /invoices/by-request/:key                     |
-| Báo cáo  | /reports/overview, /reports/revenue, /reports/products                                |
-| Health   | /health/live, /health/ready                                                           |
+Để thử trên trình duyệt, đăng nhập bằng tài khoản quản lý rồi mở `/api/v1/docs/` trên cùng địa chỉ ứng dụng. Swagger có đầy đủ trường dữ liệu và mã phản hồi, đồng thời tự lấy mã CSRF khi gửi thao tác ghi bằng **Try it out**. Cấu trúc OpenAPI dạng JSON ở `/api/v1/openapi.json`.
 
-List query q/page/pageSize/sortBy/sortOrder và bộ lọc module. Mặc định 20, tối đa 100. Response data/pagination. Lỗi code/message/fieldErrors/requestId, mã HTTP 400/401/403/404/409/429/500/503.
+## Danh sách đường dẫn
 
-JWT cookie HttpOnly, login với Origin hợp lệ. Các request ghi dùng X-CSRF-Token của phiên. Checkout và điều chỉnh kho dùng Idempotency-Key. Nhân viên chỉ đọc invoice/key của mình. Giá/giảm/tổng do backend tính và kiểm tra lại quoteHash.
+| Nhóm | Phương thức và đường dẫn | Mục đích |
+| ---- | ----------------------- | -------- |
+| Đăng nhập | `POST /auth/login`, `POST /auth/logout` | Tạo hoặc thu hồi phiên. |
+| Tài khoản | `GET /auth/me`, `GET /auth/csrf`, `PATCH /auth/profile`, `POST /auth/change-password` | Lấy lại phiên, đổi tên hiển thị hoặc đổi mật khẩu. |
+| Sản phẩm và danh mục | `GET /products`, `GET /products/:id`, `GET /categories` | Tìm sản phẩm, xem chi tiết và lấy danh mục. |
+| Nhân viên | `GET /employees/:id`, `POST /employees/:id/reset-password` | Quản lý xem tài khoản nhân viên và đặt lại mật khẩu. |
+| Khách hàng | `GET /customers/:id`, `GET /customers/:id/invoices` | Xem thông tin khách hàng. Lịch sử mua và tổng chi tiêu dành cho quản lý. |
+| Kho | `GET /inventory`, `GET /inventory/movements`, `POST /inventory/adjustments` | Xem tồn, xem sổ kho hoặc điều chỉnh tồn. |
+| Bán hàng | `POST /sales/quote`, `POST /invoices` | Tính tiền và lập hóa đơn. |
+| Tra cứu hóa đơn | `GET /invoices`, `GET /invoices/:id`, `GET /invoices/by-request/:key` | Xem danh sách, chi tiết hoặc tìm giao dịch theo mã yêu cầu. |
+| Báo cáo | `GET /reports/overview`, `GET /reports/revenue`, `GET /reports/products` | Quản lý xem tổng quan, doanh thu và sản phẩm bán ra. |
+| Trạng thái | `GET /health/live`, `GET /health/ready` | Kiểm tra máy chủ và kết nối cơ sở dữ liệu. |
 
-Login trả data.user và data.csrfToken, đặt cookie sales_session tám giờ. GET /auth/me trả user/CSRF để khôi phục phiên sau reload. Logout thu hồi phiên, đổi mật khẩu thu hồi tất cả phiên của người dùng. PATCH /auth/profile chỉ nhận name. Login tối đa 20 lần thất bại mỗi 15 phút/IP, đổi mật khẩu tối đa 10 lần. Password mới tối thiểu 10 ký tự, tối đa 72 byte.
+Các nhóm `/categories`, `/products`, `/customers`, `/employees` và `/promotions` đều có `GET` danh sách, `POST` tạo và `PATCH /:id` cập nhật. Nhân viên được xem danh mục, sản phẩm đang hoạt động và tìm hoặc tạo khách hàng. Quản lý thực hiện các thao tác ghi còn lại của các nhóm này. Với `PATCH`, trường không gửi sẽ giữ nguyên giá trị.
 
-Products hỗ trợ q/name/SKU, categoryId, isActive và stockStatus=low/out/available. Staff luôn giới hạn sản phẩm/danh mục đang hoạt động. Product create có stock=0, thêm tồn qua inventory. POST /inventory/adjustments nhận productId/delta/reason và UUID Idempotency-Key. Body lặp trả movement cũ, body khác cùng key trả 409. PATCH không thay trường vắng mặt. Ngừng danh mục làm các sản phẩm thuộc danh mục ngừng bán.
+## Xác thực và lỗi
 
-Employees chỉ quản lý STAFF; khóa hoặc reset password thu hồi session. Customers cho hai vai trò tìm/tạo, cập nhật thuộc MANAGER; chuẩn hóa +84 thành 0 và bỏ dấu cách/gạch ở phone. Promotion tạo/sửa kiểm tra type/value/time, thao tác manager. POST /sales/quote nhận items [{productId,quantity}], customerId/promotionId tùy chọn. Trả items/customer/promotion/subtotal/discount/total/quoteHash/eligiblePromotions. Items trùng ID bị từ chối. Hash không phụ thuộc thứ tự items, giữ tính ổn định khi thay đổi tồn vẫn đủ số lượng.
+Đăng nhập gửi email và mật khẩu từ Origin của ứng dụng. Nếu hợp lệ, API đặt cookie `sales_session` có thuộc tính HttpOnly và trả `data.user` cùng `data.csrfToken`. Sau khi tải lại trang, `GET /auth/me` giúp khôi phục thông tin đăng nhập. Các yêu cầu ghi có xác thực cần gửi `X-CSRF-Token`, Origin hợp lệ và nội dung JSON.
 
-POST /invoices nhận cart giống quote, quoteHash và payment. CASH có cashReceived (chuỗi VND). BANK_TRANSFER có confirmed=true và transferReference tùy chọn. UUID Idempotency-Key bắt buộc. Lần đầu 201, replay đúng nội dung 200/replayed=true, cùng key khác nội dung 409. By-request lookup luôn có createdById=current user, kể cả MANAGER. GET invoice ID cho manager đọc toàn bộ, staff chỉ của mình. Response loại requestHash và idempotencyKey nội bộ. Quote cũ trả 409 QUOTE_CHANGED. Invoice/payment/items/stock/movement được commit hoặc rollback cùng nhau.
+API danh sách nhận `q`, `page`, `pageSize`, `sortBy`, `sortOrder` và bộ lọc tùy nhóm. Kết quả gồm `data` và `pagination`, mặc định 20 dòng mỗi trang, tối đa 100. Phản hồi lỗi có `code`, `message`, `requestId` và `fieldErrors` nếu có lỗi theo trường.
 
-Reports chỉ MANAGER. from/to định dạng YYYY-MM-DD, to bao gồm cả ngày, mặc định đầu tháng hiện tại đến hôm nay. Revenue groupBy=day/month/year, periods thiếu bằng zero. Product report sortBy=quantity/subtotal/name, search/pagination; quantity và subtotal tổng hợp dạng chuỗi để giữ chính xác. Subtotal sản phẩm là trước giảm toàn hóa đơn. Customer detail MANAGER có summary invoiceCount/totalSpent/lastPurchaseAt và GET /customers/:id/invoices. Staff chỉ nhận thông tin cơ bản, không đọc lịch sử/tổng chi tiêu toàn khách.
+## Lập hóa đơn
 
-## Contract OpenAPI
+1. Gửi `POST /sales/quote` với `items`, mỗi dòng gồm `productId` và `quantity`. Có thể gửi thêm `customerId` và `promotionId`. API trả giá từng dòng, tổng trước giảm, số tiền giảm, tổng thanh toán, danh sách khuyến mại đủ điều kiện và `quoteHash`.
+2. Gửi `POST /invoices` với cùng giỏ hàng, `quoteHash`, thông tin `payment` và header `Idempotency-Key` dạng UUID. Với `CASH`, gửi thêm `cashReceived` dưới dạng chuỗi VND. Với `BANK_TRANSFER`, gửi `confirmed: true` và có thể gửi `transferReference`.
+3. Yêu cầu mới thành công trả `201`. Nếu gửi lại cùng mã và cùng nội dung, API trả hóa đơn cũ với `200` và `replayed: true`. Dùng cùng mã với nội dung khác trả `409`. Khi thông tin tính giá đã đổi, lỗi `QUOTE_CHANGED` yêu cầu tính lại và xác nhận tổng mới.
 
-Contract được cung cấp tại GET /api/v1/openapi.json, Swagger UI /api/v1/docs/ (MANAGER). Mở trên cùng Origin giao diện, đăng nhập trước. Try it out lấy CSRF tự động. File nguồn backend/src/config/openapi.js sử dụng Zod validators làm schema input, có query/path/header, payload, response data/pagination, security schemes và các lỗi nghiệp vụ.
+Nhân viên xem được các hóa đơn do mình lập. Quản lý xem được toàn bộ hóa đơn theo ID hoặc danh sách. Tra cứu theo mã yêu cầu luôn giới hạn ở người đã gửi yêu cầu.
 
-| Method | Endpoint ngoài CRUD                                    | Nội dung                                       |
-| ------ | ------------------------------------------------------ | ---------------------------------------------- |
-| POST   | /auth/login                                            | email/password → user/CSRF + cookie            |
-| GET    | /auth/me, /auth/csrf                                   | Khôi phục phiên và token chống CSRF            |
-| POST   | /auth/logout, /auth/change-password                    | Thu hồi phiên                                  |
-| PATCH  | /auth/profile                                          | name của chính mình                            |
-| POST   | /employees/:id/reset-password                          | password mới cho STAFF                         |
-| GET    | /inventory, /inventory/movements                       | Tồn và ledger                                  |
-| POST   | /inventory/adjustments                                 | productId/delta/reason, UUID key               |
-| POST   | /sales/quote                                           | items/customerId/promotionId                   |
-| POST   | /invoices                                              | cart/quoteHash/payment và UUID key             |
-| GET    | /invoices, /invoices/:id, /invoices/by-request/:key    | List/detail/recovery theo quyền                |
-| GET    | /customers/:id/invoices                                | Lịch sử toàn khách, MANAGER                    |
-| GET    | /reports/overview, /reports/revenue, /reports/products | KPI, doanh thu và sản phẩm                     |
-| GET    | /health/live, /health/ready                            | Health công khai, dữ liệu trạng thái tối thiểu |
+## Điều chỉnh tồn và lọc báo cáo
 
-CRUD categories/products/customers/employees/promotions có GET list, POST create, PATCH :id. Detail GET :id cho products/customers/employees. Tất cả bảo vệ session, write cần Origin/CSRF và JSON. Schema từ chối trường ngoài allowlist, backend giữ giá/thanh toán/tồn. POST adjustment trả 201 cả khi replay bản ghi cũ; invoice trả 201 lần đầu, 200 khi replay. Body lỗi chứa requestId trùng X-Request-Id.
+- Khi tạo sản phẩm, tồn ban đầu bằng 0. Để thay đổi tồn, gửi `POST /inventory/adjustments` với `productId`, `delta`, `reason` và `Idempotency-Key` dạng UUID. Gửi lại yêu cầu hợp lệ trả bản ghi cũ với `201`. Cùng mã và khác nội dung trả `409`.
+- Báo cáo nhận `from` và `to` theo dạng `YYYY-MM-DD`, tính cả ngày kết thúc. Mặc định lấy từ đầu tháng hiện tại đến hôm nay. Doanh thu hỗ trợ `groupBy=day|month|year` và trả 0 cho kỳ trống. Báo cáo sản phẩm hỗ trợ sắp xếp theo số lượng, tổng tiền trước giảm hoặc tên.

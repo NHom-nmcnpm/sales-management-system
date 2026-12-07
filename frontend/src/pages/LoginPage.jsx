@@ -3,7 +3,6 @@ import { Navigate, useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
   Store,
-  ShieldCheck,
   Eye,
   EyeOff,
   Package,
@@ -37,49 +36,35 @@ export function LoginPage() {
     }
   }
   return (
-    <div className="login-page">
-      <section className="login-story">
-        <div className="brand light">
-          <span className="brand-icon">
-            <Store size={25} />
-          </span>
-          <span>
-            Sổ Bán Hàng<small>QUẢN LÝ CỬA HÀNG</small>
-          </span>
-        </div>
+    <main className="login-page">
+      <div className="login-story">
         <div className="login-copy">
-          <span className="eyebrow">KHÔNG GIAN LÀM VIỆC CỦA BẠN</span>
-          <h1>
-            Quản lý cửa hàng
-            <br />
-            mỗi ngày.
-          </h1>
-          <p>Theo dõi bán hàng, hàng hóa và doanh thu cửa hàng trong một không gian thống nhất.</p>
-          <div className="login-features">
-            <span>
-              <Package size={20} />
-              Hàng hóa & tồn kho
+          <p className="login-title">Quản lý bán hàng tại quầy</p>
+          <ul className="login-features" role="list">
+            <li>
+              <ReceiptText size={20} aria-hidden="true" />
+              Lập và in hóa đơn
+            </li>
+            <li>
+              <Package size={20} aria-hidden="true" />
+              Theo dõi hàng hóa và tồn kho
+            </li>
+            <li>
+              <ChartNoAxesCombined size={20} aria-hidden="true" />
+              Xem báo cáo doanh thu
+            </li>
+          </ul>
+        </div>
+      </div>
+      <div className="login-form-section">
+        <form className="login-form" aria-labelledby="login-heading" onSubmit={handleSubmit}>
+          <div className="brand">
+            <span className="brand-icon">
+              <Store size={23} aria-hidden="true" />
             </span>
-            <span>
-              <ReceiptText size={20} />
-              Bán hàng & hóa đơn
-            </span>
-            <span>
-              <ChartNoAxesCombined size={20} />
-              Doanh thu & báo cáo
-            </span>
+            Sổ Bán Hàng
           </div>
-        </div>
-        <div className="login-bottom">
-          <ShieldCheck size={18} />
-          Phân quyền theo vai trò, bảo vệ dữ liệu cửa hàng.
-        </div>
-      </section>
-      <section className="login-form-section">
-        <form className="login-form" onSubmit={handleSubmit}>
-          <span className="eyebrow">CHÀO MỪNG TRỞ LẠI</span>
-          <h2>Đăng nhập</h2>
-          <p>Sử dụng tài khoản được cấp để bắt đầu ca làm việc.</p>
+          <h1 id="login-heading">Đăng nhập</h1>
           {error && (
             <div className="form-alert" role="alert">
               {error}
@@ -102,24 +87,26 @@ export function LoginPage() {
               required
               value={password}
               onChange={(event) => setPassword(event.target.value)}
-              placeholder="Nhập mật khẩu của bạn"
             />
             <button
               type="button"
               aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
               onClick={() => setShowPassword(!showPassword)}
             >
-              {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+              {showPassword ? (
+                <EyeOff size={18} aria-hidden="true" />
+              ) : (
+                <Eye size={18} aria-hidden="true" />
+              )}
             </button>
           </div>
           <Button type="submit" disabled={busy} className="w-full min-h-12 mt-2">
             {busy ? 'Đang đăng nhập…' : 'Đăng nhập'}
-            <ArrowRight size={18} />
+            <ArrowRight size={18} aria-hidden="true" />
           </Button>
-          <p className="login-help">Cần hỗ trợ tài khoản? Liên hệ quản lý cửa hàng.</p>
+          <p className="login-help">Liên hệ quản lý cửa hàng nếu bạn cần hỗ trợ tài khoản.</p>
         </form>
-        <span className="login-copyright">Sổ Bán Hàng · Hệ thống quản lý cửa hàng</span>
-      </section>
-    </div>
+      </div>
+    </main>
   );
 }

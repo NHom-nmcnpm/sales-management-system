@@ -1,21 +1,18 @@
-# UI/UX
+# Thiết kế giao diện
 
-Sử dụng UI/UX Pro Max local tại .agents/skills/ui-ux-pro-max. Đã kiểm tra validate_data.py đạt 12 domains/22 stacks. Tra cứu product inventory/stock đề xuất Flat Design/Minimalism, dashboard dense. Chart revenue trend đề xuất line chart cùng bảng dữ liệu. React/shadcn hướng dẫn form controlled, error gắn trường và semantic tables. Bố cục landing do design-system sinh được đối chiếu, chọn hướng dashboard theo nghiệp vụ.
+Giao diện ưu tiên các thao tác dùng hằng ngày tại quầy. Nhân viên vào thẳng trang bán hàng khi đăng nhập. Quản lý vào trang tổng quan để xem doanh thu, sản phẩm bán chạy và các hóa đơn gần đây.
 
-## Tokens
+## Bố cục các màn hình chính
 
-Primary #1D4ED8, nền #F8FAFC, card trắng, chữ #0F172A, success green/warning amber/error red kèm chữ. Font Be Vietnam Pro local, spacing 4/8/12/16/24/32, tabular numbers. shadcn JSX + Radix và Lucide.
+- **Bán hàng.** Trên máy tính, danh sách sản phẩm và giỏ hàng đặt cạnh nhau. Trên điện thoại, nút giỏ hàng ở dưới giúp trở lại phần thanh toán sau khi chọn sản phẩm.
+- **Quản trị.** Các bảng dùng chung cách tìm kiếm, lọc, sắp xếp và phân trang. Bộ lọc được lưu trên URL để tải lại trang vẫn thấy cùng kết quả.
+- **Báo cáo.** Doanh thu theo thời gian dùng biểu đồ đường. Sản phẩm bán chạy dùng biểu đồ thanh. Bảng số liệu đi kèm để tra cứu và đối chiếu từng giá trị.
+- **Hóa đơn.** Khi in, CSS hiển thị nội dung hóa đơn theo khổ A4 và ẩn phần điều hướng. Ứng dụng mở hộp thoại in bằng `window.print()`.
 
-## Trải nghiệm
+## Màu sắc, chữ và phản hồi
 
-Sidebar/header/breadcrumb. Bảng tìm/lọc/sort/pagination giữ URL. Form label/error rõ, dialog focus và xác nhận thao tác quan trọng. Loading skeleton, empty state và error retry. Desktop POS hai cột, mobile giỏ dễ mở và tổng tiền/action hiển thị rõ.
+Giao diện dùng font Be Vietnam Pro, màu chủ đạo xanh `#1D4ED8`, nền `#F8FAFC` và chữ chính `#0F172A`. Thông báo dùng cả màu và chữ để người dùng phân biệt thành công, cảnh báo và lỗi.
 
-QA 375/768/1280/1440, bàn phím, focus, giảm chuyển động và tương phản. Hóa đơn có CSS print, chỉ vùng nội dung hóa đơn hiển thị khi window.print().
+Biểu mẫu có nhãn gắn với ô nhập và hiển thị lỗi gần trường tương ứng. Giao diện có trạng thái đang tải, không có dữ liệu và lỗi có thể thử lại. Hộp thoại và menu di động hỗ trợ phím Escape. Khi đóng menu bằng Escape, tiêu điểm trở về nút mở menu.
 
-## Cài đặt thực tế
-
-Font Be Vietnam Pro đóng gói local, màu primary qua semantic token. Các label/metadata dùng màu tương phản rõ hơn sau review. Form native có label liên kết ID và lỗi qua aria-describedby, summary lỗi được focus. Zod locale Việt cho lỗi validation. Modal Radix trap focus/ESC và trả focus về thao tác trước.
-
-Mobile sidebar hỗ trợ ESC, aria-expanded/controls và inert để nội dung ẩn không nhận focus. Touch actions tăng hit area. POS mobile có thanh giỏ ở đáy và cuộn đến cart, trường thanh toán/phím số phù hợp. Bảng giới hạn cuộn ngang trong panel. Invoice print A4 giữ bảng/tổng tiền và ẩn các controls.
-
-Dashboard có bốn KPI, line revenue và horizontal bar sản phẩm bán chạy, recent invoices. Reports có tab revenue/products, date range, group day/month/year, bảng sort/search/pagination. Chart có bảng/số liệu chi tiết để đọc bằng bàn phím và đối chiếu.
+Phần bán hàng, bảng, tổng quan và hóa đơn đã được kiểm tra ở các chiều rộng 375, 768, 1280 và 1440 px trong lượt kiểm thử tổng thể. Xem [tài liệu kiểm thử](TESTING.md) để biết phạm vi kiểm tra.

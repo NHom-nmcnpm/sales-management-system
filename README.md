@@ -1,105 +1,70 @@
 # Sổ Bán Hàng
 
-Hệ thống quản lý bán hàng cho một cửa hàng, một kho. Giao diện tiếng Việt, tiền VND và múi giờ `Asia/Ho_Chi_Minh`.
+Sổ Bán Hàng là đồ án quản lý bán hàng cho một cửa hàng có một kho. Nhân viên dùng ứng dụng để bán hàng và in hóa đơn. Quản lý theo dõi tồn kho, doanh thu và lịch sử mua hàng. Giao diện dùng tiếng Việt, tiền Việt Nam đồng và giờ Việt Nam.
 
-React 19 · Vite 8 · Tailwind CSS 4 · shadcn/ui + Radix · Express 5 · Prisma 7 · PostgreSQL 17 · JavaScript/JSX.
+## Chức năng chính
 
-## Chức năng
+| Vai trò | Có thể làm gì |
+| ------- | ------------- |
+| Nhân viên | Tìm sản phẩm, lập giỏ hàng, bán cho khách lẻ hoặc khách có hồ sơ, áp dụng khuyến mại, ghi nhận thanh toán và in hóa đơn. Nhân viên xem lại các hóa đơn do mình lập. |
+| Quản lý | Có quyền bán hàng và xem toàn bộ hóa đơn. Quản lý danh mục, sản phẩm, tồn kho, nhân viên, khách hàng, khuyến mại và xem báo cáo doanh thu. |
 
-| Nhân viên bán hàng                               | Quản lý                                                          |
-| ------------------------------------------------ | ---------------------------------------------------------------- |
-| POS, tìm hàng, giỏ hàng, khách lẻ/khách có hồ sơ | Toàn bộ quyền bán hàng                                           |
-| Chọn khuyến mại, tiền mặt/chuyển khoản           | Sản phẩm, danh mục, giá bán, tồn kho và lịch sử biến động        |
-| Lập/in hóa đơn, phục hồi giao dịch mất phản hồi  | Nhân viên, khóa tài khoản, đặt lại mật khẩu                      |
-| Tra hóa đơn do mình lập                          | Khách hàng, lịch sử mua và tổng chi tiêu                         |
-| Hồ sơ và đổi mật khẩu                            | Khuyến mại, toàn bộ hóa đơn, dashboard và báo cáo ngày/tháng/năm |
+Ứng dụng hỗ trợ tiền mặt và ghi nhận khoản chuyển khoản do nhân viên xác nhận. Khi chốt đơn, hệ thống lưu hóa đơn và cập nhật tồn kho. Hóa đơn đã thanh toán giữ nguyên thông tin tại thời điểm bán.
 
-Hóa đơn đã thanh toán giữ nguyên snapshot. Giá và tiền được backend tính bằng Decimal. Transaction ghi hóa đơn, thanh toán và tồn kho đồng thời, có chống lặp và kiểm soát cạnh tranh.
+Giao diện viết bằng React và Vite. Phần xử lý nghiệp vụ dùng Express, Prisma và PostgreSQL. Mã ứng dụng viết bằng JavaScript và JSX.
 
-## Chuẩn bị
+## Chạy thử trên máy
 
-1. Cài Git, Node.js dòng **24 LTS, tối thiểu 24.12**, và Docker Desktop.
-2. Mở Docker Desktop, chờ Engine chạy với Linux containers.
-3. Mở terminal tại thư mục muốn lưu dự án.
-
-Đã kiểm chứng trên Windows với Node 24.19.0 và Docker Linux với Node 24.22.3. Nên dùng bản vá mới nhất của dòng Node 24. Lockfile khóa dependency; Dockerfile và Compose khóa image bằng digest.
-
-Các cổng mặc định là PostgreSQL `15432`, API/bản build `3000`, Vite `5173` và Docker app `8080`. Playwright dùng cổng riêng `3001/5174`.
-
-## Clone và cấu hình
+Cài Git, Node.js 24 (từ 24.12 trở lên) và Docker Desktop. Mở Docker Desktop ở chế độ Linux containers rồi chạy các lệnh sau trong terminal.
 
 ```powershell
 git clone https://github.com/NHom-nmcnpm/sales-management-system.git
 cd sales-management-system
-git switch develop
 npm ci
 npm run env:init
-```
-
-`env:init` tạo `.env` local với secret và mật khẩu ngẫu nhiên. Mở `.env` bằng trình soạn thảo để xem hoặc đặt mật khẩu demo trước khi seed. Lệnh giữ file hiện có khi chạy lại.
-
-| Biến                                                | Ý nghĩa                                                     |
-| --------------------------------------------------- | ----------------------------------------------------------- |
-| `DATABASE_URL`                                      | Kết nối PostgreSQL phát triển                               |
-| `TEST_DATABASE_URL`                                 | Database integration riêng, tên kết thúc `_test`            |
-| `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | Cấu hình database trong Docker                              |
-| `POSTGRES_PORT`                                     | Cổng truy cập database từ máy, mặc định 15432               |
-| `JWT_SECRET`                                        | Secret ngẫu nhiên, tối thiểu 64 ký tự                       |
-| `PORT`, `HOST`                                      | API local, mặc định 3000 và 127.0.0.1                       |
-| `APP_ORIGIN`                                        | Origin giao diện phát triển, mặc định http://localhost:5173 |
-| `COOKIE_SECURE`                                     | `false` cho HTTP local, `true` khi dùng HTTPS               |
-| `SEED_MANAGER_EMAIL`, `SEED_MANAGER_PASSWORD`       | Tài khoản quản lý demo                                      |
-| `SEED_STAFF_EMAIL`, `SEED_STAFF_PASSWORD`           | Tài khoản nhân viên demo                                    |
-
-Mật khẩu demo cần ít nhất 10 ký tự và tối đa 72 byte. `.env.example` mô tả các biến bằng placeholder. `.env` được Git và Docker build ignore.
-
-## Chạy phát triển
-
-```powershell
-docker compose up -d db
+docker compose up -d --wait db
 npm run db:generate
 npm run db:migrate
 npm run db:seed
 npm run dev
 ```
 
-Mở [giao diện phát triển](http://localhost:5173). API health tại [readiness](http://localhost:3000/api/v1/health/ready).
+Mở [http://localhost:5173](http://localhost:5173). Khi cần kiểm tra kết nối từ API đến cơ sở dữ liệu, mở [trang kiểm tra trạng thái](http://localhost:3000/api/v1/health/ready).
 
-Tài khoản mặc định là `manager@example.test` và `staff@example.test`, mật khẩu theo `.env`. Nếu thay email trong cấu hình, dùng email đã cấu hình. Seed giữ nguyên mật khẩu và thông tin tài khoản đã tồn tại. Đổi mật khẩu qua hồ sơ hoặc chức năng quản lý nhân viên.
+### Đăng nhập và thử bán hàng
 
-Seed nền tảng gồm hai vai trò, 16 sản phẩm văn phòng, bốn danh mục, sáu khách hàng và hai khuyến mại. Database mới được bổ sung 270 hóa đơn của 90 ngày đã qua, có payment và stock ledger. Seed lịch sử chạy lặp giữ nguyên dữ liệu đã tạo. Khi phát hiện giao dịch thật hoặc điều chỉnh kho thủ công liên quan, seed giữ lịch sử đang sử dụng. Các màn hình truy vấn dữ liệu PostgreSQL qua API.
+| Vai trò | Email mặc định | Biến mật khẩu trong `.env` |
+| ------- | -------------- | -------------------------- |
+| Quản lý | `manager@example.test` | `SEED_MANAGER_PASSWORD` |
+| Nhân viên | `staff@example.test` | `SEED_STAFF_PASSWORD` |
 
-## Chạy bản build native
+Lệnh `npm run env:init` tạo `.env` với mật khẩu ngẫu nhiên và giữ nguyên tệp nếu đã có. Có thể đặt mật khẩu demo trước lần chạy seed đầu tiên. Mật khẩu dài tối thiểu 10 ký tự, tối đa 72 byte. Lệnh seed giữ mật khẩu của tài khoản đã tồn tại. Tham khảo [`.env.example`](.env.example) khi cần đổi cấu hình và giữ tệp `.env` trên máy.
 
-Kết thúc `npm run dev` bằng Ctrl+C để nhường cổng 3000, rồi chạy.
+Đăng nhập bằng tài khoản nhân viên, mở **Bán hàng**, thêm sản phẩm vào giỏ rồi thử thanh toán tiền mặt và in hóa đơn. Sau đó đăng nhập bằng tài khoản quản lý để mở **Hóa đơn** và kiểm tra **Tồn kho**. Dữ liệu mẫu gồm sản phẩm văn phòng, khách hàng và khuyến mại. Cơ sở dữ liệu mới còn có 270 hóa đơn của 90 ngày trước lần seed đầu tiên để thử xem báo cáo.
+
+### Chạy bản đã build
+
+Dừng `npm run dev` bằng Ctrl+C, giữ PostgreSQL đang chạy, rồi dùng các lệnh dưới đây. Express phục vụ cả giao diện và API tại [http://localhost:3000](http://localhost:3000).
 
 ```powershell
 npm run build
 npm start
 ```
 
-Mở [bản build](http://localhost:3000). Express phục vụ cả frontend và API. Script start đặt Origin local đúng theo cổng chạy. Có thể đặt `START_ORIGIN` nếu dùng địa chỉ local khác.
+### Chạy cả ứng dụng bằng Docker
 
-## Chạy toàn bộ bằng Docker
-
-Sau bước clone và `npm run env:init`, chạy.
+Sau khi clone và chạy `npm run env:init`, có thể dùng Docker cho cả ứng dụng lẫn cơ sở dữ liệu. Lệnh khởi động ứng dụng áp dụng migration. Lệnh seed nạp tài khoản và dữ liệu mẫu.
 
 ```powershell
 docker compose up -d --build --wait app
 docker compose exec -T app npm run db:seed -w backend
 ```
 
-Mở [ứng dụng Docker](http://localhost:8080). Container app chờ PostgreSQL healthy, chạy migration và khởi động bằng user `node`. Frontend và API dùng cùng origin. Database nằm trong named volume `sales_data`.
-
-```powershell
-docker compose ps
-docker compose logs --tail=50 app
-docker compose stop app
-```
-
-`stop` giữ dữ liệu để chạy lại. Cấu hình cổng và Origin Docker nằm trong `compose.yaml`. Healthcheck dùng `/api/v1/health/ready`.
+Mở [http://localhost:8080](http://localhost:8080). Dùng `docker compose ps` để xem trạng thái và `docker compose logs --tail=50 app` để xem lỗi khởi động. Lệnh `docker compose stop` dừng các container và giữ dữ liệu trong volume `sales_data`.
 
 ## Kiểm thử
+
+Sau khi đã cài thư viện, tạo `.env` và khởi động PostgreSQL, chạy các lệnh sau.
 
 ```powershell
 npm run lint
@@ -109,57 +74,23 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-`npm test` tự tạo và migrate database từ `TEST_DATABASE_URL`. Fixture xác nhận tên database thực tế trước khi dọn dữ liệu. Playwright tự chuẩn bị database riêng có hậu tố `_e2e_test`, seed và khởi động API/Vite ở 3001/5174. Các cổng này cần sẵn sàng khi chạy E2E.
+Backend dùng cơ sở dữ liệu kiểm thử từ `TEST_DATABASE_URL`. Playwright dùng cơ sở dữ liệu riêng có tên kết thúc bằng `_e2e_test` và cần hai cổng trống `3001`, `5174`. Xem [hướng dẫn kiểm thử](docs/TESTING.md) để chạy từng nhóm ca và đọc kết quả đã ghi nhận.
 
-Playwright kiểm tra bán tiền mặt/chuyển khoản, khuyến mại, khách hàng, in, mất phản hồi sau commit, quản trị, báo cáo, bàn phím và responsive. Báo cáo HTML tại `playwright-report/index.html`, trace/screenshot khi lỗi tại `test-results/`. Các artifact được ignore.
+## Tài liệu đồ án
 
-Để kiểm tra riêng các ca liên quan.
+- [Yêu cầu hệ thống](docs/REQUIREMENTS.md) và [ca sử dụng](docs/USE_CASES.md) mô tả phạm vi, quyền của từng vai trò và luồng bán hàng.
+- [Kiến trúc](docs/ARCHITECTURE.md), [sơ đồ dữ liệu](docs/ERD.md) và [API](docs/API.md) giải thích cách các phần của ứng dụng làm việc với nhau.
+- [Thiết kế giao diện](docs/UI_UX.md), [kế hoạch](docs/PLAN.md) và [tiến độ](docs/PROGRESS.md) ghi lại các phần đã làm và kết quả kiểm tra.
 
-```powershell
-npm exec -w backend -- vitest run tests/sales.test.js
-npm run test:e2e -- tests/e2e/sales.spec.js
-```
+Để thử API, đăng nhập bằng tài khoản quản lý rồi mở `/api/v1/docs/` trên cùng địa chỉ đang dùng. Ví dụ, khi chạy ở chế độ phát triển có thể mở [Swagger](http://localhost:5173/api/v1/docs/).
 
-## API và tài liệu
+## Lỗi thường gặp
 
-Đăng nhập vai trò quản lý rồi mở Swagger tại `/api/v1/docs/` trên cùng địa chỉ giao diện đang dùng, ví dụ [Swagger phát triển](http://localhost:5173/api/v1/docs/) hoặc [Swagger Docker](http://localhost:8080/api/v1/docs/). Contract JSON tại `/api/v1/openapi.json`. Try it out tự lấy CSRF cho request ghi.
-
-| Tài liệu                             | Nội dung                               |
-| ------------------------------------ | -------------------------------------- |
-| [PLAN](docs/PLAN.md)                 | Phạm vi và kế hoạch M0–M7 đã duyệt     |
-| [PROGRESS](docs/PROGRESS.md)         | Kết quả triển khai, kiểm thử và Git    |
-| [REQUIREMENTS](docs/REQUIREMENTS.md) | Yêu cầu và quy tắc nghiệp vụ           |
-| [ARCHITECTURE](docs/ARCHITECTURE.md) | Phân lớp và quyết định kỹ thuật        |
-| [ERD](docs/ERD.md)                   | Quan hệ, constraints và index          |
-| [USE_CASES](docs/USE_CASES.md)       | Actors và luồng nghiệp vụ              |
-| [API](docs/API.md)                   | Contract và cách gọi API               |
-| [UI_UX](docs/UI_UX.md)               | Design system và accessibility         |
-| [TESTING](docs/TESTING.md)           | Cách kiểm thử và bằng chứng nghiệm thu |
-| [AGENTS](AGENTS.md)                  | Hướng dẫn cho người/agent tiếp quản    |
-
-## Tiếp quản source
-
-`frontend/src` tách pages, components, layouts, contexts, hooks, routes, services và utilities. `backend/src/modules` tách routes, validators, controllers và services theo nghiệp vụ. Service quản lý transaction, controller quản lý HTTP.
-
-Source ứng dụng là JavaScript/JSX. Generator `prisma-client` được khuyến nghị sinh mã trong `backend/generated/`. Node 24 chạy mã tự sinh bằng native type stripping. Thư mục generated được ignore và tạo lại bằng `npm run db:generate`, giữ quá trình cài đặt gọn với generator đang được khuyến nghị.
-
-Khi sửa schema, tạo migration bằng `npm run db:dev -- --name ten_thay_doi`, review SQL và chạy kiểm thử liên quan. Cập nhật tài liệu cùng commit. Làm việc trên `develop`, Conventional Commits và push sau milestone đạt kiểm thử.
-
-## Xử lý lỗi thường gặp
-
-| Hiện tượng                               | Cách xử lý                                                                                                     |
-| ---------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| Docker báo không tìm thấy Engine         | Mở Docker Desktop và chờ Linux Engine sẵn sàng                                                                 |
-| Cổng database bị chiếm hoặc Windows chặn | Chọn `POSTGRES_PORT` khác và cập nhật hai URL database trong `.env`, rồi tạo lại service db                    |
-| Database authentication failed           | Đối chiếu mật khẩu trong URL với cấu hình volume hiện có. Dùng thông tin đã tạo volume hoặc database mới riêng |
-| Thiếu generated client                   | Chạy `npm run db:generate`                                                                                     |
-| Request bị ORIGIN_REJECTED               | Dùng đúng `localhost`/cổng theo APP_ORIGIN. Docker mặc định http://localhost:8080                              |
-| Phiên bị thu hồi sau đổi mật khẩu        | Đăng nhập lại bằng mật khẩu mới                                                                                |
-| npm.ps1 bị PowerShell chặn               | Dùng `npm.cmd` và `npx.cmd` trong các lệnh tương ứng                                                           |
-| Cổng E2E bận                             | Dừng tiến trình kiểm thử cũ đang dùng 3001/5174 rồi chạy lại                                                   |
-
-## Tình trạng dependency
-
-Audit dependency runtime đạt zero tại nghiệm thu. Tooling Vite/Vitest có advisory picomatch `GHSA-fc5q-39xc-vjpf` chưa có bản vá trên registry trong lần kiểm tra. Glob do developer cấu hình, API không nhận glob. Image runtime loại devDependencies.
-
-Prisma/pg 8 có thể in cảnh báo deprecation khi xếp hàng truy vấn quan hệ trong transaction. Kiểm thử atomic và concurrency đã đạt. Lockfile giữ phiên bản đã kiểm chứng; kiểm tra lại tương thích trước khi nâng major Prisma/pg.
+| Hiện tượng | Cách xử lý |
+| ---------- | ---------- |
+| Docker báo chưa có Engine | Mở Docker Desktop và chờ Linux Engine khởi động. |
+| Cổng PostgreSQL `15432` đang được sử dụng | Đổi `POSTGRES_PORT` và cổng trong cả `DATABASE_URL` lẫn `TEST_DATABASE_URL`, sau đó chạy lại `docker compose up -d --wait db`. |
+| PostgreSQL báo sai mật khẩu | Kiểm tra thông tin kết nối trong hai URL. Nếu đang dùng volume cũ, dùng mật khẩu đã đặt khi tạo volume. |
+| Thiếu mã Prisma client | Chạy `npm run db:generate`. |
+| API trả `ORIGIN_REJECTED` | Mở đúng địa chỉ và cổng đã cấu hình. Mặc định dùng `localhost:5173` khi phát triển và `localhost:8080` khi chạy bằng Docker. |
+| PowerShell chặn `npm.ps1` | Dùng `npm.cmd` hoặc `npx.cmd` trong lệnh tương ứng. |

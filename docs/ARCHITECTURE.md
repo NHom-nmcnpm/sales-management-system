@@ -1,42 +1,43 @@
-# Kiến trúc
+# Kiến trúc hệ thống
+
+Ứng dụng gồm một giao diện React và một máy chủ Express. Backend chia theo nghiệp vụ, nhưng chạy chung trong một tiến trình và dùng cùng cơ sở dữ liệu PostgreSQL. Cả frontend và backend nằm trong cùng repo, được quản lý bằng npm workspaces.
 
 ```mermaid
 flowchart LR
-  React[React JSX] --> Axios
-  Axios --> Routes[Express Routes]
-  Routes --> Guards[Session / RBAC / CSRF / Zod]
-  Guards --> Controllers
-  Controllers --> Services
+  Web[Giao diện React] --> Routes[Express routes]
+  Routes --> Guards[Xác thực, phân quyền và kiểm tra dữ liệu]
+  Guards --> Controllers[Controllers]
+  Controllers --> Services[Services]
   Services --> Prisma
-  Prisma --> PostgreSQL
+  Prisma --> DB[(PostgreSQL)]
 ```
 
-npm workspaces frontend/backend, ESM. Backend controller xử lý HTTP, service giữ nghiệp vụ. Một Prisma client và pg adapter dùng chung. Error middleware chuẩn hóa lỗi và loại dữ liệu nhạy cảm. Frontend dùng contexts cho phiên và giỏ hàng, hooks cho API/bộ lọc, services cho HTTP.
+## Cấu trúc thư mục
 
-## Quyết định nền tảng
+| Đường dẫn | Nội dung |
+| --------- | -------- |
+| `frontend/src/pages` | Màn hình đăng nhập, bán hàng, quản trị, hóa đơn và báo cáo. |
+| `frontend/src/components`, `layouts` | Thành phần dùng chung, biểu mẫu, bảng và khung điều hướng. |
+| `frontend/src/contexts`, `hooks`, `services` | Trạng thái đăng nhập, giỏ hàng, tải dữ liệu và gọi API. |
+| `backend/src/modules` | Các nhóm nghiệp vụ. Route khai báo API, validator kiểm tra đầu vào, controller nhận và trả HTTP, service xử lý nghiệp vụ. |
+| `backend/src/middlewares`, `config` | Xác thực, phân quyền, CSRF, chuẩn hóa lỗi, cấu hình môi trường và OpenAPI. |
+| `backend/prisma` | Schema, migration và chương trình tạo dữ liệu mẫu. |
 
-Generator prisma-client được khuyến nghị sinh mã vào backend/generated. Ứng dụng import từ JS, Node 24.12+ thực thi mã tự sinh bằng native type stripping, không thêm TypeScript compiler. Mã generated không được commit. M0 kiểm chứng native và Docker trước khi xây nghiệp vụ.
+## Từ giỏ hàng đến hóa đơn
 
-Phát triển chạy Vite và Express riêng, Vite proxy /api. Bản Docker Express phục vụ frontend/dist cùng origin. PostgreSQL volume giữ dữ liệu. Seed là lệnh riêng, secret local trong .env.
+1. Giao diện gửi mã sản phẩm, số lượng, khách và khuyến mại để backend tính tiền bằng Decimal. Backend trả tổng tiền và `quoteHash` đại diện cho thông tin dùng để tính giá.
+2. Khi nhân viên xác nhận thanh toán, backend tính lại giá, kiểm tra mã xác nhận và tồn kho. Nếu giá thay đổi, giao diện hiển thị tổng tiền mới để xác nhận lại.
+3. Backend ghi hóa đơn, các dòng hàng, giảm tồn, ghi sổ kho rồi lưu thanh toán trong một transaction Serializable. Mọi thay đổi được hoàn tác nếu một bước thất bại. Khi gặp xung đột có thể thử lại, giao dịch chạy tối đa ba lần.
+4. Mỗi lần chốt dùng một `Idempotency-Key` gắn với người lập và nội dung đã gửi. Giao diện lưu giỏ và yêu cầu chưa rõ kết quả trong `sessionStorage` theo từng người dùng. Khi mất kết nối, giao diện tra đúng mã yêu cầu trước khi gửi lại.
 
-## Backend
+Mỗi hóa đơn lưu thông tin tại lúc bán để việc sửa tên hoặc giá sản phẩm về sau vẫn giữ được lịch sử. PostgreSQL tổng hợp báo cáo từ các hóa đơn có thanh toán. Kết quả được nhóm theo giờ Việt Nam, các kỳ doanh thu trống hiện giá trị 0.
 
-Modules auth, employees, categories, products, inventory, customers, promotions, sales, invoices và reports. Mỗi module có routes, validators, controllers, services. Config env/Prisma tập trung, middlewares dùng chung cho auth/CSRF/RBAC/Zod/error. Routes dùng schema Zod làm contract input. OpenAPI lấy input schema từ cùng validators.
+## Tài khoản và phiên đăng nhập
 
-AuthSession lưu user/expiry/revocation/CSRF. JWT chứa sub và session ID, kiểm tra HS256/issuer/audience. Middleware đọc user hiện tại từ DB, giúp khóa tài khoản có hiệu lực ngay. Login rate-limit theo IP cho lần thất bại, checkout theo user. Error response có request ID, log loại credential/token.
+Mật khẩu được băm bằng bcrypt. Sau khi đăng nhập, JWT nằm trong cookie HttpOnly và phiên có thời hạn tám giờ được lưu trong cơ sở dữ liệu. Backend kiểm tra trạng thái người dùng, quyền theo vai trò và mã CSRF cho các yêu cầu ghi cần xác thực. Nhân viên chỉ xem hóa đơn do mình lập. Tra cứu giao dịch theo mã yêu cầu luôn giới hạn ở người đang đăng nhập, kể cả quản lý.
 
-Service quote đọc sản phẩm/danh mục/khách/khuyến mại và tính Decimal. Checkout so quoteHash rồi gọi recordSale trong Serializable transaction. recordSale ghi invoice/items, giảm tồn có điều kiện, ledger và cuối cùng payment. Seed lịch sử dùng cùng writer và bộ tính tiền. Xung đột được retry tối đa ba lần. Unique người lập/key cùng request hash xử lý replay, kể cả yêu cầu đồng thời.
+## Chạy ứng dụng
 
-GET invoice ID áp dụng creator scope cho STAFF. Lookup idempotency key luôn dùng người đang đăng nhập, bao gồm MANAGER. Payment/subtotal/discount/line price giữ snapshot. Ngừng hoạt động dùng isActive, FK restrict bảo vệ lịch sử.
+Khi phát triển, Vite chạy trên cổng `5173` và chuyển tiếp yêu cầu `/api` sang Express trên cổng `3000`. Bản build dùng Express để phục vụ giao diện và API cùng địa chỉ. Docker công bố ứng dụng ở cổng `8080`, chạy migration trước khi báo sẵn sàng và lưu PostgreSQL trong volume riêng.
 
-Reports aggregate PostgreSQL với tham số, điều kiện PAID + payment. date_trunc dùng Asia/Ho_Chi_Minh, range kết thúc trước đầu ngày kế tiếp. Revenue thiếu kỳ được bổ sung zero. Product monetary subtotal là trước giảm toàn hóa đơn.
-
-## Frontend
-
-Auth context quản lý phiên. Cart context lưu giỏ và request đang chờ trong sessionStorage theo user. Request key/payload được lưu trước khi POST. Khi chưa rõ kết quả, cart khóa chỉnh sửa và recovery tra own-key rồi gửi lại cùng nội dung khi cần.
-
-useResource xử lý cancel/loading/error/retry, hỗ trợ tải đủ các trang danh mục cho dropdown. useListQuery giữ filter/sort/page trong URL. Components common cung cấp bảng, form modal, field errors, confirmation và state panels. Charts lazy-loaded theo route. Giá trị số dùng Number để vẽ, còn totals/tooltip/table giữ chuỗi chính xác và định dạng BigInt.
-
-## Vận hành
-
-Native dev Vite 5173/API 3000, native build Express 3000, Docker app 8080/db nội bộ 5432. DB host port 15432. Integration dùng sales_test, E2E dùng sales_e2e_test và cổng 3001/5174. Fixture xác minh current_database trước cleanup. Docker image dùng Node 24.22.3, user node, prune devDependencies, migration trước readiness và named volume bền vững.
+Prisma tạo client trong `backend/generated/` từ schema. Node.js 24.12 trở lên chạy được mã tự sinh này trực tiếp nhờ native type stripping. Khi cài đặt hoặc đổi schema, tạo lại client bằng `npm run db:generate`. Dùng `npm run db:dev -- --name ten_thay_doi` để tạo migration trong môi trường phát triển.
