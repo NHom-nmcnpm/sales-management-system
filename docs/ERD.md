@@ -1,6 +1,6 @@
-# Sơ đồ cơ sở dữ liệu
+# Mô hình dữ liệu
 
-Mô hình gồm 10 bảng. Các bảng hóa đơn và thanh toán lưu kết quả bán hàng. Bảng biến động tồn kho ghi lại mỗi lần nhập, xuất hoặc điều chỉnh hàng. Định nghĩa chi tiết nằm trong [Prisma schema](../backend/prisma/schema.prisma) và [migration ban đầu](../backend/prisma/migrations/20261117175803_init/migration.sql).
+Mô hình quan hệ gồm 10 bảng và lưu trên PostgreSQL. `Invoice`, `InvoiceItem` và `Payment` lưu dữ liệu bán hàng. `StockMovement` lưu biến động tồn kho. Xem [Prisma schema](../backend/prisma/schema.prisma) và [migration khởi tạo](../backend/prisma/migrations/20261117175803_init/migration.sql).
 
 ```mermaid
 erDiagram

@@ -1,8 +1,8 @@
-# Kế hoạch thực hiện đồ án
+# Kế hoạch triển khai
 
-Đồ án được chia thành tám mốc. Phần đăng nhập, hàng hóa và tồn kho được hoàn thành trước luồng bán hàng. Sau khi có hóa đơn và dữ liệu thanh toán, nhóm triển khai thống kê và kiểm tra quy trình chạy trên máy mới.
+Kế hoạch gồm tám mốc từ M0 đến M7. Luồng bán hàng phụ thuộc vào xác thực, danh mục sản phẩm và tồn kho. Báo cáo sử dụng dữ liệu hóa đơn và thanh toán được tạo từ luồng bán hàng.
 
-| Mốc | Nội dung | Điều kiện hoàn thành |
+| Mốc | Phạm vi | Tiêu chí hoàn thành |
 | --- | -------- | -------------------- |
 | M0 | Tạo khung React và Express, cấu hình PostgreSQL bằng Docker, script cài đặt và kiểm thử. | Build, lint và API kiểm tra trạng thái chạy được. Prisma kết nối PostgreSQL từ mã JavaScript trên Windows và Docker. |
 | M1 | Thiết kế cơ sở dữ liệu, migration, sơ đồ quan hệ và dữ liệu mẫu. | Tạo được cơ sở dữ liệu mới. Chạy lại seed vẫn giữ dữ liệu. Kiểm tra khóa ngoại, giá trị duy nhất, dữ liệu âm và khả năng hoàn tác giao dịch. |
@@ -15,7 +15,7 @@
 
 Mỗi mốc được kiểm tra trước khi chuyển sang bước tiếp theo. Kết quả và commit của từng mốc được ghi trong [tiến độ thực hiện](PROGRESS.md).
 
-## Các trường hợp cần chú ý
+## Rủi ro nghiệp vụ và biện pháp xử lý
 
 - **Hai nhân viên bán cùng món hàng cuối.** Backend kiểm tra tồn trong giao dịch và cập nhật với điều kiện còn đủ hàng.
 - **Gửi yêu cầu thanh toán nhiều lần.** Mã yêu cầu gắn với người lập và nội dung giỏ hàng để cùng một lần chốt chỉ tạo một hóa đơn.

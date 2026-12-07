@@ -1,10 +1,10 @@
-# API của ứng dụng
+# Tham chiếu REST API
 
-Tất cả đường dẫn bên dưới dùng tiền tố `/api/v1`. API trao đổi dữ liệu JSON, trả số tiền dưới dạng chuỗi số nguyên VND như `"25000"` và trả thời điểm theo ISO 8601.
+Các endpoint dùng tiền tố `/api/v1`. Dữ liệu trao đổi dưới dạng JSON. Trường tiền tệ là chuỗi số nguyên VND, ví dụ `"25000"`. Trường thời điểm sử dụng ISO 8601.
 
-Để thử trên trình duyệt, đăng nhập bằng tài khoản quản lý rồi mở `/api/v1/docs/` trên cùng địa chỉ ứng dụng. Swagger có đầy đủ trường dữ liệu và mã phản hồi, đồng thời tự lấy mã CSRF khi gửi thao tác ghi bằng **Try it out**. Cấu trúc OpenAPI dạng JSON ở `/api/v1/openapi.json`.
+Swagger UI tại `/api/v1/docs/` và đặc tả JSON tại `/api/v1/openapi.json` yêu cầu phiên đăng nhập của quản lý. Tính năng **Try it out** gửi mã CSRF tự động đối với yêu cầu ghi. Đặc tả được khai báo trong [cấu hình OpenAPI](../backend/src/config/openapi.js).
 
-## Danh sách đường dẫn
+## Endpoint
 
 | Nhóm | Phương thức và đường dẫn | Mục đích |
 | ---- | ----------------------- | -------- |
@@ -19,13 +19,13 @@ Tất cả đường dẫn bên dưới dùng tiền tố `/api/v1`. API trao đ
 | Báo cáo | `GET /reports/overview`, `GET /reports/revenue`, `GET /reports/products` | Quản lý xem tổng quan, doanh thu và sản phẩm bán ra. |
 | Trạng thái | `GET /health/live`, `GET /health/ready` | Kiểm tra máy chủ và kết nối cơ sở dữ liệu. |
 
-Các nhóm `/categories`, `/products`, `/customers`, `/employees` và `/promotions` đều có `GET` danh sách, `POST` tạo và `PATCH /:id` cập nhật. Nhân viên được xem danh mục, sản phẩm đang hoạt động và tìm hoặc tạo khách hàng. Quản lý thực hiện các thao tác ghi còn lại của các nhóm này. Với `PATCH`, trường không gửi sẽ giữ nguyên giá trị.
+Các nhóm `/categories`, `/products`, `/customers`, `/employees` và `/promotions` hỗ trợ `GET` danh sách, `POST` tạo và `PATCH /:id` cập nhật. Nhân viên được tra cứu danh mục, sản phẩm đang hoạt động và tìm hoặc tạo khách hàng. Các thao tác ghi còn lại yêu cầu quyền quản lý. `PATCH` chỉ cập nhật những trường có mặt trong yêu cầu.
 
-## Xác thực và lỗi
+## Xác thực, phân trang và phản hồi lỗi
 
-Đăng nhập gửi email và mật khẩu từ Origin của ứng dụng. Nếu hợp lệ, API đặt cookie `sales_session` có thuộc tính HttpOnly và trả `data.user` cùng `data.csrfToken`. Sau khi tải lại trang, `GET /auth/me` giúp khôi phục thông tin đăng nhập. Các yêu cầu ghi có xác thực cần gửi `X-CSRF-Token`, Origin hợp lệ và nội dung JSON.
+`POST /auth/login` nhận email và mật khẩu từ Origin hợp lệ. Phản hồi thành công đặt cookie HttpOnly `sales_session` và trả `data.user`, `data.csrfToken`. `GET /auth/me` trả thông tin phiên hiện tại. Yêu cầu ghi có xác thực cần gửi header `X-CSRF-Token`, Origin hợp lệ và nội dung JSON.
 
-API danh sách nhận `q`, `page`, `pageSize`, `sortBy`, `sortOrder` và bộ lọc tùy nhóm. Kết quả gồm `data` và `pagination`, mặc định 20 dòng mỗi trang, tối đa 100. Phản hồi lỗi có `code`, `message`, `requestId` và `fieldErrors` nếu có lỗi theo trường.
+Endpoint danh sách hỗ trợ `q`, `page`, `pageSize`, `sortBy`, `sortOrder` và các bộ lọc theo từng nhóm. Phản hồi gồm `data` và `pagination`. Kích thước trang mặc định là 20 bản ghi, tối đa 100. Phản hồi lỗi gồm `code`, `message`, `requestId` và `fieldErrors` khi có lỗi theo trường.
 
 ## Lập hóa đơn
 
