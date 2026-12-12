@@ -1,33 +1,26 @@
-# Sổ Bán Hàng
+# <img src="frontend/public/favicon.svg" width="32" alt=""> Sổ Bán Hàng
 
-Sổ Bán Hàng là ứng dụng quản lý bán hàng tại quầy cho một cửa hàng có một kho. Hệ thống hỗ trợ lập hóa đơn, ghi nhận thanh toán, quản lý tồn kho và tổng hợp doanh thu. Giao diện sử dụng tiếng Việt, tiền tệ VND và múi giờ `Asia/Ho_Chi_Minh`.
+Ứng dụng bán hàng tại quầy cho **một cửa hàng có một kho**. Nhân viên lập và in hóa đơn ngay trên trình duyệt. Khi thanh toán thành công, hệ thống trừ tồn kho và cập nhật doanh thu để quản lý theo dõi.
 
-| Vai trò | Phạm vi sử dụng |
-| --- | --- |
-| Nhân viên bán hàng | Tra cứu sản phẩm, lập giỏ hàng, ghi nhận khách hàng và thanh toán, in và tra cứu hóa đơn do mình lập. |
-| Quản lý | Thực hiện nghiệp vụ bán hàng, quản lý danh mục, sản phẩm, tồn kho, nhân viên, khách hàng và khuyến mại. Tra cứu toàn bộ hóa đơn và xem báo cáo. |
+[Chạy thử](#cài-đặt-và-khởi-chạy) · [Lập hóa đơn đầu tiên](#lập-hóa-đơn-đầu-tiên) · [Phát triển cục bộ](docs/LOCAL_SETUP.md) · [Tài liệu kỹ thuật](#tài-liệu-kỹ-thuật)
 
-Ứng dụng sử dụng JavaScript, JSX, React, Vite, Tailwind CSS, Express, Prisma và PostgreSQL.
+## Chức năng theo vai trò
+
+| Nghiệp vụ | Nhân viên bán hàng | Quản lý |
+| --- | --- | --- |
+| Bán hàng | Tìm sản phẩm theo tên hoặc SKU, áp dụng khuyến mại, thu tiền mặt hoặc xác nhận chuyển khoản | Thực hiện đầy đủ các thao tác bán hàng |
+| Hóa đơn | Xem và in hóa đơn do mình lập | Xem và in toàn bộ hóa đơn |
+| Khách hàng | Tìm và tạo hồ sơ, bán cho khách lẻ | Thêm quyền sửa hồ sơ, xem lịch sử mua và tổng chi tiêu |
+| Hàng hóa và kho | Tra cứu sản phẩm khi bán | Quản lý danh mục, sản phẩm, ngưỡng tồn thấp và lịch sử điều chỉnh kho |
+| Quản trị và báo cáo | Không có quyền truy cập | Quản lý nhân viên, khuyến mại, xem doanh thu và thống kê sản phẩm bán ra |
+
+Giao diện dùng tiếng Việt, đơn vị tiền là VND. Báo cáo tính ngày theo múi giờ `Asia/Ho_Chi_Minh`. Phiên bản hiện tại chưa hỗ trợ tính thuế GTGT, trả hàng, hoàn tiền, công nợ, biến thể sản phẩm hoặc nhiều kho.
 
 ## Cài đặt và khởi chạy
 
-Để chạy thử lần đầu, thực hiện bốn bước dưới đây với Docker Compose. Nếu cần sửa mã và xem thay đổi ngay, xem [chế độ phát triển](#chế-độ-phát-triển) sau khi hoàn thành bước 2.
+Để chạy thử bằng Docker, cần Git, Node.js 24 (từ 24.12.0), npm và Docker Compose hỗ trợ `--wait`. Khởi động Docker Engine ở chế độ Linux containers. Nếu muốn sửa mã và xem thay đổi ngay, hãy làm theo [hướng dẫn chạy từ mã nguồn](docs/LOCAL_SETUP.md#chạy-từ-mã-nguồn).
 
-### 1. Kiểm tra môi trường
-
-Cài Git, Node.js 24 (từ `24.12.0`), npm và Docker Compose có tùy chọn `--wait`. Trên Windows hoặc macOS, mở Docker Desktop và đợi Docker Engine sẵn sàng. Dự án sử dụng Linux containers.
-
-```bash
-git --version
-node --version
-npm --version
-docker compose version
-docker info --format '{{.ServerVersion}}'
-```
-
-Lệnh cuối cần trả về phiên bản Docker Engine. Nếu PowerShell chặn `npm.ps1`, dùng `npm.cmd` thay cho `npm` trong các bước sau.
-
-### 2. Tải mã nguồn và tạo cấu hình
+**1. Tải dự án và tạo cấu hình**
 
 ```bash
 git clone https://github.com/NHom-nmcnpm/sales-management-system.git
@@ -35,99 +28,49 @@ cd sales-management-system
 npm run env:init
 ```
 
-Nếu đã tải mã nguồn, mở terminal tại thư mục chứa `compose.yaml` và chạy `npm run env:init`. Sau bước này, tệp `.env` nằm cùng thư mục với `compose.yaml`. Tệp chứa cấu hình PostgreSQL và thông tin tài khoản mẫu. Chạy lại lệnh sẽ giữ cấu hình hiện có. [Mẫu cấu hình](.env.example)
+Nếu đã có mã nguồn, chỉ cần chạy `npm run env:init` tại thư mục chứa `compose.yaml`. Lệnh tạo tệp `.env` với mật khẩu ngẫu nhiên và giữ nguyên tệp nếu đã có. Giữ tệp này trên máy cá nhân. Khi chia sẻ cấu hình, dùng [mẫu .env.example](.env.example).
 
-### 3. Khởi động bằng Docker Compose
-
-Chạy lệnh sau tại thư mục chứa `compose.yaml`. Docker xây dựng ứng dụng, khởi động PostgreSQL và áp dụng migration. Lần đầu có thể mất vài phút để tải ảnh và cài phụ thuộc.
+**2. Khởi động ứng dụng và nạp dữ liệu mẫu**
 
 ```bash
 docker compose up -d --build --wait app
-```
-
-Khi lệnh hoàn tất, dùng `docker compose ps` để kiểm tra. Hai dịch vụ `app` và `db` phải ở trạng thái `healthy`. Nếu khởi động thất bại, xem [Xử lý sự cố](#xử-lý-sự-cố) trước khi tiếp tục.
-
-### 4. Nạp dữ liệu mẫu và đăng nhập
-
-```bash
 docker compose exec -T app npm run db:seed -w backend
 ```
 
-Sau khi lệnh chạy thành công, mở [http://localhost:8080](http://localhost:8080). Chọn tài khoản dưới đây và lấy mật khẩu từ biến tương ứng trong tệp `.env`.
+Lệnh đầu khởi động PostgreSQL, áp dụng migration và chờ ứng dụng sẵn sàng. Lệnh thứ hai tạo tài khoản, hàng hóa và dữ liệu bán hàng mẫu. Trên cơ sở dữ liệu mới, bạn có thể xem ngay 270 hóa đơn của 90 ngày trước đó.
 
-| Vai trò | Email mặc định | Biến mật khẩu trong `.env` |
+Mở **[http://localhost:8080](http://localhost:8080)**. Nếu trang chưa mở được, chạy `docker compose ps` để kiểm tra cả `app` và `db` đều ở trạng thái `healthy`, rồi xem [cách xử lý sự cố](docs/LOCAL_SETUP.md#xử-lý-sự-cố).
+
+### Tài khoản mẫu
+
+| Vai trò | Email mặc định | Biến chứa mật khẩu trong `.env` |
 | --- | --- | --- |
-| Quản lý | `manager@example.test` | `SEED_MANAGER_PASSWORD` |
 | Nhân viên bán hàng | `staff@example.test` | `SEED_STAFF_PASSWORD` |
+| Quản lý | `manager@example.test` | `SEED_MANAGER_PASSWORD` |
 
-Đăng nhập bằng tài khoản quản lý để kiểm tra màn hình **Tổng quan** và dữ liệu mẫu. Nếu đã đặt email khác trong `.env` trước lần nạp đầu tiên, đăng nhập bằng email đã cấu hình. Mật khẩu cần tối thiểu 10 ký tự và tối đa 72 byte. Chạy lại seed giữ mật khẩu của các tài khoản đã tồn tại.
+Nếu đã tùy chỉnh email trước lần nạp đầu tiên, dùng giá trị của `SEED_STAFF_EMAIL` hoặc `SEED_MANAGER_EMAIL`. Chạy lại lệnh nạp dữ liệu sẽ giữ mật khẩu của tài khoản đã có.
 
-### Chế độ phát triển
+## Lập hóa đơn đầu tiên
 
-Sau khi tạo `.env` ở bước 2, chạy các lệnh dưới đây tại thư mục gốc. Vite và Express chạy trên máy, PostgreSQL chạy trong Docker.
+Với dữ liệu mẫu ban đầu, hãy đăng nhập bằng tài khoản **nhân viên bán hàng** và thử bán hai cây bút cho khách lẻ.
 
-```bash
-npm ci
-docker compose up -d --wait db
-npm run db:generate
-npm run db:migrate
-npm run db:seed
-npm run dev
-```
+1. Mở **Bán hàng**, tìm `VP-B001` và thêm **Bút bi Thiên Long TL-027** vào giỏ.
+2. Đặt số lượng là **2**, giữ lựa chọn khách lẻ và bỏ qua khuyến mại. Tổng tiền là **10.000 ₫**.
+3. Chọn **Thanh toán** → **Tiền mặt**, nhập `20000` vào ô **Tiền khách đưa (VND)**. Tiền thừa là **10.000 ₫**.
+4. Chọn **Xác nhận và lập hóa đơn**. Ghi lại mã hóa đơn để tra cứu hoặc chọn **In hóa đơn** để mở hộp thoại in.
 
-Giữ terminal chạy `npm run dev` và mở [http://localhost:5173](http://localhost:5173). Đăng nhập bằng tài khoản mẫu ở bước 4. [API readiness](http://localhost:3000/api/v1/health/ready) trả `200` và `data.status = "ready"` khi Express kết nối được PostgreSQL.
+Thao tác này lưu hóa đơn và trừ hai cây bút khỏi kho. Hóa đơn đã thanh toán không thể sửa. Để kiểm tra kết quả, đăng nhập bằng tài khoản **quản lý**, tìm lại mã hóa đơn và xem báo cáo doanh thu hôm nay.
 
-### Bản build cục bộ
-
-Hoàn thành các bước chuẩn bị PostgreSQL và nạp dữ liệu trong chế độ phát triển. Dừng tiến trình `npm run dev` nếu cổng `3000` đang được sử dụng, giữ PostgreSQL hoạt động và chạy các lệnh sau.
-
-```bash
-npm run build
-npm start
-```
-
-Mở [http://localhost:3000](http://localhost:3000). Express phục vụ cả giao diện và API tại địa chỉ này.
-
-## Vận hành cục bộ
-
-| Thao tác | Lệnh hoặc cách thực hiện |
-| --- | --- |
-| Dừng ứng dụng chạy trực tiếp | Nhấn Ctrl+C trong terminal chạy `npm run dev` hoặc `npm start`. |
-| Dừng toàn bộ container | `docker compose stop` |
-| Khởi động lại PostgreSQL | `docker compose up -d --wait db` |
-| Khởi động lại bản Docker | `docker compose up -d --wait app`. Thêm `--build` sau khi cập nhật mã nguồn. |
-| Kiểm tra trạng thái và nhật ký Docker | `docker compose ps` và `docker compose logs --tail=50 app`. |
-
-Lệnh `stop` giữ dữ liệu trong volume `sales_data`. Khi mở lại, tài khoản mẫu đã nạp vẫn có thể sử dụng. Khi nhận migration mới trong chế độ phát triển, chạy `npm run db:generate` và `npm run db:migrate` trước khi khởi động lại API.
-
-### Xử lý sự cố
-
-| Hiện tượng | Kiểm tra |
-| --- | --- |
-| Docker Engine chưa sẵn sàng | Khởi động Docker Desktop hoặc dịch vụ Docker. Xác minh kết nối bằng `docker info`. |
-| Cổng mặc định bị chiếm | Giải phóng cổng `8080` cho Docker hoặc `3000`, `5173` cho chế độ phát triển. Nếu cổng PostgreSQL `15432` bị chiếm, cập nhật `POSTGRES_PORT` và cổng trong `DATABASE_URL`, `TEST_DATABASE_URL`, rồi khởi động lại dịch vụ `db`. |
-| PostgreSQL từ chối xác thực | Đối chiếu cấu hình kết nối với tài khoản PostgreSQL đã khởi tạo trong volume. |
-| Lỗi `ORIGIN_REJECTED` | Truy cập bằng `localhost` đúng cổng của chế độ đang chạy. Với chế độ phát triển, địa chỉ giao diện cần khớp `APP_ORIGIN` trong `.env`. |
-| PowerShell chặn `npm.ps1` | Dùng `npm.cmd` hoặc `npx.cmd` trong lệnh tương ứng. |
-
-## Kiểm thử
-
-Chạy các lệnh sau khi đã cài phụ thuộc và khởi động PostgreSQL. Kiểm thử backend và Playwright sử dụng cơ sở dữ liệu riêng.
-
-```bash
-npm run lint
-npm run build
-npm test
-npx playwright install chromium
-npm run test:e2e
-```
+Khi dùng xong, chạy `docker compose stop`. Lần sau, chạy `docker compose up -d --wait app` để mở lại với dữ liệu đã lưu.
 
 ## Tài liệu kỹ thuật
 
-| Tài liệu | Nội dung |
+Giao diện dùng React, Vite và Tailwind CSS. API viết bằng JavaScript với Express, truy cập PostgreSQL qua Prisma. Máy chủ tính tiền bằng Decimal và ghi hóa đơn, thanh toán cùng biến động kho trong một giao dịch.
+
+| Bạn muốn làm gì? | Tài liệu |
 | --- | --- |
-| [Đặc tả yêu cầu](docs/REQUIREMENTS.md) và [ca sử dụng](docs/USE_CASES.md) | Phạm vi, phân quyền và các luồng nghiệp vụ. |
-| [Kiến trúc](docs/ARCHITECTURE.md) và [mô hình dữ liệu](docs/ERD.md) | Cấu trúc mã nguồn, giao dịch và các ràng buộc dữ liệu. |
-| [Tham chiếu REST API](docs/API.md) | Endpoint, xác thực, mã lỗi và quy ước dữ liệu. Swagger UI tại `/api/v1/docs/`, yêu cầu tài khoản quản lý. |
-| [Thiết kế giao diện](docs/UI_UX.md) | Bố cục, khả năng truy cập và hành vi trên thiết bị di động. |
-| [Kế hoạch](docs/PLAN.md), [tiến độ](docs/PROGRESS.md) và [kiểm thử](docs/TESTING.md) | Các mốc triển khai, hướng dẫn kiểm thử và kết quả đã ghi nhận. |
+| Hiểu phạm vi và quy trình bán hàng | [Yêu cầu hệ thống](docs/REQUIREMENTS.md) · [Ca sử dụng](docs/USE_CASES.md) |
+| Chạy ứng dụng, tạo bản build hoặc xử lý lỗi | [Môi trường cục bộ](docs/LOCAL_SETUP.md) · [Kiểm thử backend và Playwright](docs/TESTING.md) |
+| Tìm hiểu mã nguồn và cơ sở dữ liệu | [Kiến trúc](docs/ARCHITECTURE.md) · [Sơ đồ dữ liệu](docs/ERD.md) · [Thiết kế giao diện](docs/UI_UX.md) |
+| Tra cứu và thử API | [Tham chiếu REST API](docs/API.md) · [Swagger UI trên Docker](http://localhost:8080/api/v1/docs/) (đăng nhập bằng tài khoản quản lý) |
+| Theo dõi các mốc triển khai | [Kế hoạch](docs/PLAN.md) · [Tiến độ](docs/PROGRESS.md) |

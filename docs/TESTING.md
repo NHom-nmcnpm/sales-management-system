@@ -2,7 +2,7 @@
 
 ## Môi trường và lệnh kiểm thử
 
-Các lệnh được thực thi tại thư mục gốc, sau khi cài phụ thuộc, khởi tạo `.env` và khởi động PostgreSQL. Xem [hướng dẫn khởi chạy](../README.md#cài-đặt-và-khởi-chạy).
+Chạy các lệnh dưới đây tại thư mục gốc sau khi hoàn thành các bước từ `npm ci` đến `npm run db:generate` trong [hướng dẫn chạy từ mã nguồn](LOCAL_SETUP.md#chạy-từ-mã-nguồn).
 
 ```powershell
 npm run lint

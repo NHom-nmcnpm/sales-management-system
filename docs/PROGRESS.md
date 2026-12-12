@@ -27,3 +27,7 @@ Xem [bảng kết quả và cách chạy kiểm thử](TESTING.md) để biết 
 ## Cập nhật ngày 07/12/2026
 
 Cập nhật tài liệu khởi chạy và trang đăng nhập. Lint, build và kiểm tra liên kết tài liệu đều đạt. Playwright xác nhận điều hướng bàn phím, nút hiện mật khẩu và biểu tượng tab trên các kích thước máy tính, điện thoại dọc và màn hình ngang. Lượt xác minh này chưa chạy luồng đăng nhập qua PostgreSQL.
+
+## Cập nhật ngày 12/12/2026
+
+Viết lại [README](../README.md) theo vai trò người dùng, bổ sung ví dụ lập hóa đơn tiền mặt với dữ liệu mẫu và tách [hướng dẫn phát triển, vận hành cục bộ](LOCAL_SETUP.md) thành tài liệu riêng.
