@@ -31,3 +31,5 @@ Cập nhật tài liệu khởi chạy và trang đăng nhập. Lint, build và 
 ## Cập nhật ngày 12/12/2026
 
 Viết lại [README](../README.md) theo vai trò người dùng, bổ sung ví dụ lập hóa đơn tiền mặt với dữ liệu mẫu và tách [hướng dẫn phát triển, vận hành cục bộ](LOCAL_SETUP.md) thành tài liệu riêng.
+
+Bổ sung hướng dẫn demo sau khi clone hoặc giải nén ZIP. Đã thử tạo cấu hình bằng Docker trên Windows, khởi động ứng dụng và nạp 2 tài khoản, 16 sản phẩm, 270 hóa đơn trên cơ sở dữ liệu thử nghiệm riêng. Playwright xác nhận đăng nhập cả hai vai trò và lập hóa đơn tiền mặt.
