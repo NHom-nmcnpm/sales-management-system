@@ -57,8 +57,8 @@ export function AppRoutes() {
             <Route path="/bao-cao" element={<ReportsPage />} />
             <Route path="/khach-hang/:id" element={<CustomerDetailPage />} />
             <Route path="/danh-muc" element={<CategoriesPage />} />
-            <Route path="/ton-kho" element={<InventoryPage />} />
-            <Route path="/ton-kho/lich-su" element={<InventoryPage movements />} />
+            <Route path="/ton-kho" element={<InventoryPage key="stock" />} />
+            <Route path="/ton-kho/lich-su" element={<InventoryPage key="movements" movements />} />
             <Route path="/nhan-vien" element={<EmployeesPage />} />
             <Route path="/khuyen-mai" element={<PromotionsPage />} />
           </Route>
