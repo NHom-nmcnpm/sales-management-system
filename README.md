@@ -2,7 +2,134 @@
 
 Ứng dụng bán hàng tại quầy cho **một cửa hàng có một kho**. Nhân viên lập và in hóa đơn ngay trên trình duyệt. Khi thanh toán thành công, hệ thống trừ tồn kho và cập nhật doanh thu để quản lý theo dõi.
 
-[Chạy thử](#cài-đặt-và-khởi-chạy) · [Lập hóa đơn đầu tiên](#lập-hóa-đơn-đầu-tiên) · [Phát triển cục bộ](docs/LOCAL_SETUP.md) · [Tài liệu kỹ thuật](#tài-liệu-kỹ-thuật)
+## Cài đặt và khởi chạy
+
+**Đã `git clone` và có Docker Desktop?** Mở Docker Desktop, đợi Docker chạy rồi làm theo các bước dưới đây. Nếu chưa có công cụ, xem [cách cài Docker và tải dự án](#chuẩn-bị-cho-máy-mới). Mỗi thành viên chạy demo trên máy riêng, có mật khẩu và dữ liệu riêng.
+
+### 1. Mở thư mục dự án
+
+Trong cửa sổ vừa chạy `git clone`, nhập lệnh sau. Nếu đã mở đúng thư mục có tệp `compose.yaml` thì bỏ qua lệnh này.
+
+```bash
+cd sales-management-system
+```
+
+### 2. Chạy lần đầu
+
+Sao chép **từng lệnh**, dán vào cửa sổ vừa dùng và nhấn **Enter**. Chờ đến khi nhập được lệnh tiếp theo. Nếu gặp lỗi, dừng tại bước đó và xem [cách khắc phục](#nếu-gặp-lỗi).
+
+**Tạo tệp mật khẩu** bằng một trong hai cách sau.
+
+- Đã có Node.js 24 (từ 24.12.0) và npm
+
+```bash
+npm run env:init
+```
+
+- Chưa cài hoặc không biết máy có Node.js hay chưa, dùng Docker để tạo cùng tệp đó
+
+```bash
+docker run --rm --mount type=bind,src=.,dst=/app -w /app node:24-bookworm-slim node scripts/init-env.js
+```
+
+Khi thấy thông báo đã tạo `.env` hoặc tệp đã tồn tại, tiếp tục bên dưới.
+
+**Khởi động ứng dụng và cơ sở dữ liệu.** Lần đầu có thể mất vài phút vì Docker cần tải và cài các thành phần của dự án.
+
+```bash
+docker compose up -d --build --wait app
+```
+
+**Tạo tài khoản và dữ liệu mẫu.** Chữ `npm` trong lệnh này chạy bên trong Docker. Bạn không cần cài thêm phần mềm trên máy.
+
+```bash
+docker compose exec -T app npm run db:seed -w backend
+```
+
+Khi thấy **Seed hoàn tất**, bạn có thể đăng nhập. Trên máy mới, bạn sẽ có 2 tài khoản, 16 sản phẩm và 270 hóa đơn mẫu. Đến đây bạn có thể đóng cửa sổ lệnh, giữ Docker Desktop chạy. Không cần chạy thêm `npm ci` hay `npm run dev`.
+
+### Tài khoản mẫu
+
+1. Mở **[http://localhost:8080](http://localhost:8080)** bằng trình duyệt trên chính máy vừa chạy lệnh.
+2. Mở tệp `.env` trong thư mục dự án. Trên Windows, nhập `notepad .env` trong cửa sổ lệnh ở bước 1. Trên Mac, dùng `open -a TextEdit .env`.
+3. Nhấn **Ctrl + F** (Mac dùng **⌘ + F**), tìm tên biến trong cột cuối của bảng. Chỉ sao chép phần **sau dấu `=`** đến hết dòng rồi dán vào ô **Mật khẩu**. Nhập email tương ứng và chọn **Đăng nhập**.
+
+| Vai trò | Email mặc định | Biến chứa mật khẩu trong `.env` |
+| --- | --- | --- |
+| Nhân viên bán hàng | `staff@example.test` | `SEED_STAFF_PASSWORD` |
+| Quản lý | `manager@example.test` | `SEED_MANAGER_PASSWORD` |
+
+Giữ kín tệp `.env`, kể cả khi gửi ảnh lỗi vào nhóm. Nếu đã đổi email trước lần tạo tài khoản đầu tiên, hãy dùng email tương ứng trong tệp này.
+
+## Lập hóa đơn đầu tiên
+
+**Thử vai nhân viên.** Đăng nhập bằng `staff@example.test` và bán cho khách lẻ.
+
+1. Mở **Bán hàng**, tìm `VP-B001` và thêm **Bút bi Thiên Long TL-027** vào giỏ.
+2. Đặt số lượng là **2**, giữ lựa chọn khách lẻ và bỏ qua khuyến mại. Tổng tiền là **10.000 ₫**.
+3. Chọn **Thanh toán** → **Tiền mặt**, nhập `20000` vào ô **Tiền khách đưa (VND)**. Tiền thừa là **10.000 ₫**.
+4. Chọn **Xác nhận và lập hóa đơn**. Ghi lại mã hóa đơn để tra cứu hoặc chọn **In hóa đơn** để mở hộp thoại in.
+
+**Thử vai quản lý.** Chọn **Đăng xuất**, đăng nhập bằng `manager@example.test`. Mở **Hóa đơn** để tìm mã vừa ghi lại. Vào **Tổng quan** để xem doanh thu hôm nay và **Báo cáo** để xem các ngày trước.
+
+Đơn vừa tạo làm giảm tồn kho hai cây bút và tăng doanh thu hôm nay 10.000 ₫. Hóa đơn đã thanh toán không thể sửa. Chỉ dùng dữ liệu mẫu để thử.
+
+## Tắt và mở lại lần sau
+
+Để dừng ứng dụng mà vẫn giữ dữ liệu, chạy lệnh này trong thư mục dự án.
+
+```bash
+docker compose stop
+```
+
+Lần sau, mở Docker Desktop, mở cửa sổ lệnh trong **đúng thư mục cũ**, chạy lệnh dưới đây rồi vào [localhost:8080](http://localhost:8080). Dùng lại tài khoản cũ, bỏ qua bước tạo mật khẩu và nạp dữ liệu.
+
+```bash
+docker compose up -d --wait app
+```
+
+## Chuẩn bị cho máy mới
+
+Bạn cần Internet để tải dự án và cài Docker Desktop. Nếu chỉ muốn xem demo, Docker Desktop đã có các công cụ để chạy ứng dụng. Bạn có thể tải ZIP thay cho việc cài Git.
+
+**Cài Docker Desktop**
+
+- **Windows** — Mở [trang tải Docker cho Windows](https://docs.docker.com/desktop/setup/install/windows-install/). Chọn **x86_64** nếu máy dùng Intel hoặc AMD, **Arm** nếu dùng chip ARM. Mở tệp vừa tải, giữ tùy chọn **WSL 2** nếu được hỏi. Khởi động lại máy nếu trình cài đặt yêu cầu. Mở **Start → Docker Desktop**.
+- **Mac** — Vào ** → About This Mac** để xem loại chip. Tải [Docker cho Mac](https://docs.docker.com/desktop/setup/install/mac-install/) bản **Apple silicon** cho chip Apple dòng M hoặc **Intel** cho chip Intel. Mở tệp `.dmg`, kéo Docker vào **Applications** rồi mở Docker từ đó.
+- **Linux** — Chọn bản phân phối đang dùng trong [hướng dẫn Docker Desktop cho Linux](https://docs.docker.com/desktop/setup/install/linux-install/) và làm theo các bước cài đặt.
+
+Hoàn tất các màn hình thiết lập lần đầu. Đợi Docker Desktop báo **Engine running** trước khi chạy dự án.
+
+**Tải dự án** nếu chưa có trên máy. Chọn một cách.
+
+- **Tải ZIP** — [Tải bản demo của nhóm](https://github.com/NHom-nmcnpm/sales-management-system/archive/refs/heads/develop.zip). Trên Windows, nhấp chuột phải vào tệp ZIP, chọn **Extract All / Giải nén tất cả**. Trên Mac, nhấp đúp vào tệp ZIP. Mở các thư mục vừa giải nén cho đến khi thấy `compose.yaml`, `backend` và `frontend`.
+- **Dùng Git** — Nếu đã cài Git, chạy lệnh sau để lấy nhánh `develop` của nhóm rồi quay lại [bước 1](#1-mở-thư-mục-dự-án).
+
+```bash
+git clone -b develop https://github.com/NHom-nmcnpm/sales-management-system.git
+```
+
+**Mở cửa sổ lệnh sau khi giải nén**
+
+- **Windows** — Trong thư mục chứa `compose.yaml`, nhấn **Ctrl + L**, gõ `cmd` rồi nhấn **Enter**. Cửa sổ mới là nơi dán các lệnh.
+- **Mac** — Mở **Terminal**, gõ `cd` và một dấu cách, kéo thư mục chứa `compose.yaml` vào cửa sổ Terminal rồi nhấn **Enter**.
+- **Linux** — Nhấp chuột phải vào khoảng trống trong thư mục chứa `compose.yaml`, chọn **Open in Terminal**.
+
+Tiếp tục từ [bước 2](#2-chạy-lần-đầu), chọn cách tạo mật khẩu bằng Docker.
+
+## Nếu gặp lỗi
+
+| Bạn thấy gì? | Cách xử lý |
+| --- | --- |
+| Windows báo cần cập nhật WSL | Mở Start, tìm PowerShell, chọn **Run as administrator** rồi chạy `wsl --update`. Nếu chưa cài WSL, chạy `wsl --install --no-distribution` rồi khởi động lại máy. Xem [hướng dẫn Microsoft](https://learn.microsoft.com/en-us/windows/wsl/basic-commands). |
+| `docker` không được nhận diện | Kiểm tra đã cài Docker Desktop, đóng cửa sổ lệnh cũ và mở lại trong thư mục dự án. |
+| `Cannot connect` hoặc `dockerDesktopLinuxEngine` | Mở Docker Desktop, đợi **Engine running** rồi chạy lại lệnh bị lỗi. |
+| `npm` không được nhận diện hoặc `npm.ps1` bị chặn | Dùng lệnh tạo mật khẩu bằng Docker ở bước 2. |
+| `no configuration file provided` hoặc không tìm thấy `scripts/init-env.js` | Mở lại cửa sổ lệnh tại thư mục chứa `compose.yaml`. Kiểm tra bạn đã giải nén ZIP. |
+| Trình duyệt không mở được trang | Chạy `docker compose ps`. Khi cả `app` và `db` đều có chữ `healthy`, mở lại **http://localhost:8080**. Nếu thiếu dịch vụ, chạy lại lệnh khởi động ở bước 2. |
+| Đăng nhập thất bại | Kiểm tra đã thấy **Seed hoàn tất**, dùng đúng mật khẩu theo vai trò trên máy mình. Chạy lại lệnh tạo dữ liệu mẫu không đổi mật khẩu cũ. |
+
+Nếu vẫn gặp lỗi, gửi vào nhóm **bước đang làm, hệ điều hành và dòng báo lỗi** sau khi che thông tin riêng tư. Xem thêm [lỗi cổng và kết nối cơ sở dữ liệu](docs/LOCAL_SETUP.md#xử-lý-sự-cố).
 
 ## Chức năng theo vai trò
 
@@ -15,53 +142,6 @@
 | Quản trị và báo cáo | Không có quyền truy cập | Quản lý nhân viên, khuyến mại, xem doanh thu và thống kê sản phẩm bán ra |
 
 Giao diện dùng tiếng Việt, đơn vị tiền là VND. Báo cáo tính ngày theo múi giờ `Asia/Ho_Chi_Minh`. Phiên bản hiện tại chưa hỗ trợ tính thuế GTGT, trả hàng, hoàn tiền, công nợ, biến thể sản phẩm hoặc nhiều kho.
-
-## Cài đặt và khởi chạy
-
-Để chạy thử bằng Docker, cần Git, Node.js 24 (từ 24.12.0), npm và Docker Compose hỗ trợ `--wait`. Khởi động Docker Engine ở chế độ Linux containers. Nếu muốn sửa mã và xem thay đổi ngay, hãy làm theo [hướng dẫn chạy từ mã nguồn](docs/LOCAL_SETUP.md#chạy-từ-mã-nguồn).
-
-**1. Tải dự án và tạo cấu hình**
-
-```bash
-git clone https://github.com/NHom-nmcnpm/sales-management-system.git
-cd sales-management-system
-npm run env:init
-```
-
-Nếu đã có mã nguồn, chỉ cần chạy `npm run env:init` tại thư mục chứa `compose.yaml`. Lệnh tạo tệp `.env` với mật khẩu ngẫu nhiên và giữ nguyên tệp nếu đã có. Giữ tệp này trên máy cá nhân. Khi chia sẻ cấu hình, dùng [mẫu .env.example](.env.example).
-
-**2. Khởi động ứng dụng và nạp dữ liệu mẫu**
-
-```bash
-docker compose up -d --build --wait app
-docker compose exec -T app npm run db:seed -w backend
-```
-
-Lệnh đầu khởi động PostgreSQL, áp dụng migration và chờ ứng dụng sẵn sàng. Lệnh thứ hai tạo tài khoản, hàng hóa và dữ liệu bán hàng mẫu. Trên cơ sở dữ liệu mới, bạn có thể xem ngay 270 hóa đơn của 90 ngày trước đó.
-
-Mở **[http://localhost:8080](http://localhost:8080)**. Nếu trang chưa mở được, chạy `docker compose ps` để kiểm tra cả `app` và `db` đều ở trạng thái `healthy`, rồi xem [cách xử lý sự cố](docs/LOCAL_SETUP.md#xử-lý-sự-cố).
-
-### Tài khoản mẫu
-
-| Vai trò | Email mặc định | Biến chứa mật khẩu trong `.env` |
-| --- | --- | --- |
-| Nhân viên bán hàng | `staff@example.test` | `SEED_STAFF_PASSWORD` |
-| Quản lý | `manager@example.test` | `SEED_MANAGER_PASSWORD` |
-
-Nếu đã tùy chỉnh email trước lần nạp đầu tiên, dùng giá trị của `SEED_STAFF_EMAIL` hoặc `SEED_MANAGER_EMAIL`. Chạy lại lệnh nạp dữ liệu sẽ giữ mật khẩu của tài khoản đã có.
-
-## Lập hóa đơn đầu tiên
-
-Với dữ liệu mẫu ban đầu, hãy đăng nhập bằng tài khoản **nhân viên bán hàng** và thử bán hai cây bút cho khách lẻ.
-
-1. Mở **Bán hàng**, tìm `VP-B001` và thêm **Bút bi Thiên Long TL-027** vào giỏ.
-2. Đặt số lượng là **2**, giữ lựa chọn khách lẻ và bỏ qua khuyến mại. Tổng tiền là **10.000 ₫**.
-3. Chọn **Thanh toán** → **Tiền mặt**, nhập `20000` vào ô **Tiền khách đưa (VND)**. Tiền thừa là **10.000 ₫**.
-4. Chọn **Xác nhận và lập hóa đơn**. Ghi lại mã hóa đơn để tra cứu hoặc chọn **In hóa đơn** để mở hộp thoại in.
-
-Thao tác này lưu hóa đơn và trừ hai cây bút khỏi kho. Hóa đơn đã thanh toán không thể sửa. Để kiểm tra kết quả, đăng nhập bằng tài khoản **quản lý**, tìm lại mã hóa đơn và xem báo cáo doanh thu hôm nay.
-
-Khi dùng xong, chạy `docker compose stop`. Lần sau, chạy `docker compose up -d --wait app` để mở lại với dữ liệu đã lưu.
 
 ## Tài liệu kỹ thuật
 
