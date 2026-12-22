@@ -8,13 +8,17 @@ import {
   Package,
   ReceiptText,
   ChartNoAxesCombined,
+  Sun,
+  Moon,
 } from 'lucide-react';
 import { useAuth } from '../contexts/auth.js';
+import { useTheme } from '../contexts/theme.js';
 import { Field } from '../components/common/Field.jsx';
 import { Button } from '../components/ui/button.jsx';
 
 export function LoginPage() {
   const { user, login } = useAuth();
+  const { isDark, toggleTheme } = useTheme();
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -57,6 +61,17 @@ export function LoginPage() {
         </div>
       </div>
       <div className="login-form-section">
+        <div className="login-theme-toggle">
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={toggleTheme}
+            aria-label={isDark ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'}
+            title={isDark ? 'Giao diện sáng' : 'Giao diện tối'}
+          >
+            {isDark ? <Sun size={19} aria-hidden="true" /> : <Moon size={19} aria-hidden="true" />}
+          </Button>
+        </div>
         <form className="login-form" aria-labelledby="login-heading" onSubmit={handleSubmit}>
           <div className="brand">
             <span className="brand-icon">

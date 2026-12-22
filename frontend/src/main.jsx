@@ -7,17 +7,20 @@ import '@fontsource/be-vietnam-pro/700.css';
 import './styles/index.css';
 import { BrowserRouter } from 'react-router-dom';
 import { AuthProvider } from './contexts/AuthProvider.jsx';
+import { ThemeProvider } from './contexts/ThemeProvider.jsx';
 import { ToastProvider } from './contexts/ToastProvider.jsx';
 import { AppRoutes } from './routes/AppRoutes.jsx';
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
-    <BrowserRouter>
-      <ToastProvider>
-        <AuthProvider>
-          <AppRoutes />
-        </AuthProvider>
-      </ToastProvider>
-    </BrowserRouter>
+    <ThemeProvider>
+      <BrowserRouter>
+        <ToastProvider>
+          <AuthProvider>
+            <AppRoutes />
+          </AuthProvider>
+        </ToastProvider>
+      </BrowserRouter>
+    </ThemeProvider>
   </React.StrictMode>,
 );

@@ -18,9 +18,12 @@ import {
   LayoutDashboard,
   ReceiptText,
   ChartNoAxesCombined,
+  Sun,
+  Moon,
 } from 'lucide-react';
 import { Loading } from '../components/common/States.jsx';
 import { useAuth } from '../contexts/auth.js';
+import { useTheme } from '../contexts/theme.js';
 import { useToast } from '../contexts/toast.js';
 import { Button } from '../components/ui/button.jsx';
 
@@ -40,6 +43,7 @@ const navigation = [
 
 export function AppLayout() {
   const { user, logout } = useAuth();
+  const { isDark, toggleTheme } = useTheme();
   const notify = useToast();
   const location = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -173,6 +177,15 @@ export function AppLayout() {
           </div>
           <div className="topbar-user">
             <span className="role-pill">{roleLabel}</span>
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={toggleTheme}
+              aria-label={isDark ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'}
+              title={isDark ? 'Giao diện sáng' : 'Giao diện tối'}
+            >
+              {isDark ? <Sun size={19} aria-hidden="true" /> : <Moon size={19} aria-hidden="true" />}
+            </Button>
             <Button asChild variant="ghost" size="icon">
               <Link to="/ho-so" aria-label="Hồ sơ cá nhân">
                 <UserRound size={20} />
