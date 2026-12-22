@@ -4,6 +4,8 @@
 
 ## Cài đặt và khởi chạy
 
+Không muốn cài đặt? Xem [chạy nhanh trên GitHub Codespaces](#chạy-nhanh-trên-github-codespaces-không-cần-cài-đặt).
+
 **Đã `git clone` và có Docker Desktop?** Mở Docker Desktop, đợi Docker chạy rồi làm theo các bước dưới đây. Nếu chưa có công cụ, xem [cách cài Docker và tải dự án](#chuẩn-bị-cho-máy-mới). Mỗi thành viên chạy demo trên máy riêng, có mật khẩu và dữ liệu riêng.
 
 ### 1. Mở thư mục dự án
@@ -50,8 +52,8 @@ Khi thấy **Seed hoàn tất**, bạn có thể đăng nhập. Trên máy mới
 
 ### Tài khoản mẫu
 
-1. Mở **[http://localhost:8080](http://localhost:8080)** bằng trình duyệt trên chính máy vừa chạy lệnh.
-2. Mở tệp `.env` trong thư mục dự án. Trên Windows, nhập `notepad .env` trong cửa sổ lệnh ở bước 1. Trên Mac, dùng `open -a TextEdit .env`.
+1. Mở **[http://localhost:8080](http://localhost:8080)** bằng trình duyệt trên chính máy vừa chạy lệnh. *(Nếu dùng Codespaces, mở cổng `8080` ở tab **Ports**).*
+2. Mở tệp `.env` trong thư mục dự án. Trên Windows, nhập `notepad .env` trong cửa sổ lệnh ở bước 1. Trên Mac, dùng `open -a TextEdit .env`. *(Trên Codespaces, mở trực tiếp tệp `.env` ở thanh danh sách tệp bên trái).*
 3. Nhấn **Ctrl + F** (Mac dùng **⌘ + F**), tìm tên biến trong cột cuối của bảng. Chỉ sao chép phần **sau dấu `=`** đến hết dòng rồi dán vào ô **Mật khẩu**. Nhập email tương ứng và chọn **Đăng nhập**.
 
 | Vai trò | Email mặc định | Biến chứa mật khẩu trong `.env` |
@@ -60,6 +62,52 @@ Khi thấy **Seed hoàn tất**, bạn có thể đăng nhập. Trên máy mới
 | Quản lý | `manager@example.test` | `SEED_MANAGER_PASSWORD` |
 
 Giữ kín tệp `.env`, kể cả khi gửi ảnh lỗi vào nhóm. Nếu đã đổi email trước lần tạo tài khoản đầu tiên, hãy dùng email tương ứng trong tệp này.
+
+## Chạy nhanh trên GitHub Codespaces (không cần cài đặt)
+
+Nếu máy không cài được Docker Desktop hoặc cấu hình yếu, bạn có thể chạy bản demo trực tiếp trên trình duyệt bằng **GitHub Codespaces**. Mỗi người dùng vẫn có một môi trường, mật khẩu và dữ liệu riêng biệt.
+
+### 1. Tạo Codespace
+
+1. Mở trang GitHub của dự án: [github.com/NHom-nmcnpm/sales-management-system](https://github.com/NHom-nmcnpm/sales-management-system) và chuyển sang nhánh **`develop`**.
+2. Chọn nút xanh **<> Code** → tab **Codespaces** → **Create codespace on develop**.
+3. Đợi vài phút để GitHub khởi tạo môi trường (tự động cài sẵn Docker và công cụ cần thiết).
+
+### 2. Khởi chạy và tạo dữ liệu mẫu
+
+Khi giao diện VS Code hiện lên trên trình duyệt, mở **Terminal** (phím tắt `Ctrl + ~` hoặc vào menu **☰ → Terminal → New Terminal**) rồi chạy lần lượt 3 lệnh sau:
+
+**Tạo tệp mật khẩu**
+
+```bash
+npm run env:init
+```
+*(Nếu lệnh báo lỗi chưa có Node.js, hãy dùng lệnh Docker giống mục cài đặt trên máy: `docker run --rm --mount type=bind,src=.,dst=/app -w /app node:24-bookworm-slim node scripts/init-env.js`)*
+
+**Khởi động ứng dụng và cơ sở dữ liệu**
+
+```bash
+docker compose up -d --build --wait app
+```
+
+**Tạo tài khoản và dữ liệu mẫu**
+
+```bash
+docker compose exec -T app npm run db:seed -w backend
+```
+
+Khi thấy **Seed hoàn tất**, hệ thống đã sẵn sàng.
+
+### 3. Mở ứng dụng và lấy mật khẩu
+
+1. Ở khung dưới của VS Code trên trình duyệt, chuyển sang tab **Ports** (cạnh tab Terminal).
+2. Tìm cổng **`8080`**, di chuột vào cột **Forwarded Address** và bấm biểu tượng **Open in Browser** (hình quả địa cầu) để mở ứng dụng ở tab mới.
+3. Quay lại tab Codespace, mở tệp `.env` ở thanh danh sách tệp bên trái để lấy mật khẩu đăng nhập (`SEED_STAFF_PASSWORD` cho `staff@example.test`, `SEED_MANAGER_PASSWORD` cho `manager@example.test`).
+
+### 4. Tạm dừng và mở lại lần sau
+
+- Khi không dùng nữa, bạn chỉ cần đóng tab trình duyệt (Codespace sẽ tự động tạm dừng sau một khoảng thời gian không hoạt động để tiết kiệm quota miễn phí). Hoặc chủ động vào **github.com/codespaces**, chọn dấu `...` → **Stop codespace**.
+- Lần sau mở lại Codespace cũ, mở Terminal chạy lại lệnh `docker compose up -d --wait app` rồi mở lại cổng `8080` ở tab **Ports**. Dữ liệu và tài khoản cũ vẫn được giữ nguyên.
 
 ## Lập hóa đơn đầu tiên
 
@@ -106,7 +154,7 @@ Hoàn tất các màn hình thiết lập lần đầu. Đợi Docker Desktop b�
 - **Dùng Git** — Nếu đã cài Git, chạy lệnh sau để lấy nhánh `develop` của nhóm rồi quay lại [bước 1](#1-mở-thư-mục-dự-án).
 
 ```bash
-git clone -b develop https://github.com/NHom-nmcnpm/sales-management-system.git
+git clone -b develop [https://github.com/NHom-nmcnpm/sales-management-system.git](https://github.com/NHom-nmcnpm/sales-management-system.git)
 ```
 
 **Mở cửa sổ lệnh sau khi giải nén**
