@@ -43,6 +43,18 @@ flowchart TD
 - Khi thiếu tồn kho, người lập điều chỉnh giỏ hàng.
 - Khi mất kết nối sau khi gửi yêu cầu thanh toán, ứng dụng tra cứu theo mã yêu cầu đã lưu và sử dụng lại cùng mã, cùng nội dung khi cần gửi lại.
 
+## Tra cứu và tạo hồ sơ khách hàng
+
+**Tác nhân:** Nhân viên bán hàng hoặc quản lý đã đăng nhập.
+
+1. Mở trang **Khách hàng**, nhập tên hoặc số điện thoại để tìm hồ sơ. Nhân viên chỉ thấy khách hàng đang hoạt động.
+2. Nếu cần tạo hồ sơ mới, chọn **Thêm khách hàng**, nhập họ tên và các thông tin liên hệ khách cung cấp.
+3. Khi lưu thành công, hệ thống hiển thị thông báo **Đã lưu khách hàng** và tải lại danh sách.
+
+**Dữ liệu chưa hợp lệ:** Họ tên sau khi bỏ khoảng trắng ở hai đầu phải dài từ 2 đến 100 ký tự. Số điện thoại có thể để trống. Nếu nhập, hệ thống chuẩn hóa số trước khi kiểm tra, ví dụ `+84 912-345-678` thành `0912345678`. Người dùng sửa trường chưa hợp lệ rồi lưu lại.
+
+**Quyền của quản lý:** Từ danh sách, quản lý có thể đổi trạng thái hồ sơ hoặc mở tên khách hàng để xem lịch sử mua. Tổng chi tiêu chỉ tính các hóa đơn đã thanh toán có bản ghi thanh toán.
+
 ## Điều chỉnh tồn kho
 
 Quản lý đăng nhập, chọn sản phẩm, nhập số lượng điều chỉnh và lý do. Hệ thống kiểm tra tồn sau điều chỉnh, cập nhật số lượng và ghi lịch sử gồm người thực hiện, thời điểm và số lượng thay đổi. Hệ thống từ chối yêu cầu làm tồn kho âm.
